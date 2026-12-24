@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#030b16">
+<title>JARVIS AI Mobile</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #030b16;
+  color: #d9f8ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 600px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 20px 18px;
+  background:
+    radial-gradient(ellipse at 50% 35%,
+    #082d43 0%, #030b16 65%);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #16445b;
+  padding-bottom: 17px;
+}
+
+.logo {
+  font-size: 20px;
+  letter-spacing: 4px;
+  color: #29d9ff;
+  font-weight: bold;
+}
+
+.online {
+  color: #00e9a0;
+  font-size: 11px;
+}
+
+.clock {
+  text-align: center;
+  margin-top: 22px;
+  color: #75aabb;
+  font-size: 13px;
+}
+
+.hero {
+  text-align: center;
+  margin-top: 35px;
+}
+
+.hero h1 {
+  font-size: 34px;
+  letter-spacing: 10px;
+  color: #35dfff;
+  text-shadow: 0 0 20px #00aaff;
+}
+
+.hero p {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #7198aa;
+  margin-top: 10px;
+}
+
+.reactor {
+  width: 220px;
+  height: 220px;
+  margin: 35px auto;
+  border-radius: 50%;
+  border: 2px solid #21d9ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow:
+    0 0 20px #008dbd,
+    inset 0 0 25px #008dbd;
+  animation: glow 3s infinite;
+}
+
+.reactor::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 2px solid #23cfff;
+  border-radius: 50%;
+}
+
+.reactor::after {
+  content: "";
+  position: absolute;
+  inset: 32px;
+  border: 1px dashed #35dfff;
+  border-radius: 50%;
+  animation: rotate 12s linear infinite;
+}
+
+.reactor-core {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    #eaffff, #20cfff 35%, #00638b 75%);
+  box-shadow: 0 0 35px #00cfff;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 50px #00cfff,
+    inset 0 0 35px #008dbd;
+  }
+}
+
+.listening .reactor {
+  animation-duration: .7s;
+  box-shadow: 0 0 65px #00eaff;
+}
+
+.status {
+  text-align: center;
+  color: #5bc8e5;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+button, select {
+  border: 1px solid #12bde8;
+  background: #092337;
+  color: #4edfff;
+  padding: 13px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+button:active {
+  background: #087ca0;
+}
+
+.mic {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  font-size: 25px;
+  background: #06334c;
+  box-shadow: 0 0 20px #007eaa;
+}
+
+.section {
+  margin-top: 30px;
+  border: 1px solid #16445b;
+  background: rgba(4, 22, 37, .9);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.section h3 {
+  color: #30d5ff;
+  font-size: 13px;
+  margin-bottom: 13px;
+  letter-spacing: 2px;
+}
+
+#messages {
+  height: 175px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.message {
+  padding: 8px;
+  margin-bottom: 8px;
+  border-radius: 7px;
+  background: #092237;
+  overflow-wrap: anywhere;
+}
+
+.message strong {
+  color: #31dfff;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #020d19;
+  border: 1px solid #16506a;
+  border-radius: 8px;
+  padding: 13px;
+  color: white;
+  outline: none;
+}
+
+.settings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.settings span {
+  color: #8ab5c5;
+  font-size: 12px;
+}
+
+.settings select {
+  max-width: 60%;
+  padding: 10px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 0 15px;
+  color: #537a8a;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+
+<header>
+  <div class="logo">J.A.R.V.I.S.</div>
+  <div class="online">● ONLINE</div>
+</header>
+
+<div class="clock" id="clock"></div>
+
+<div class="hero">
+  <h1>JARVIS</h1>
+  <p>PERSONAL AI ASSISTANT</p>
+</div>
+
+<div class="reactor">
+  <div class="reactor-core"></div>
+</div>
+
+<div class="status" id="status">
+  AWAITING COMMAND
+</div>
+
+<div class="actions">
+  <button class="mic" onclick="listen()">🎙</button>
+  <button onclick="silence()">🔇 SILENCE</button>
+</div>
+
+<div class="section">
+  <h3>AI COMMUNICATION</h3>
+
+  <div id="messages">
+    <div class="message">
+      <strong>JARVIS:</strong>
+      Good day. Your assistant is ready.
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input id="command"
+      placeholder="Talk to JARVIS..."
+      onkeydown="if(event.key==='Enter') send()">
+    <button onclick="send()">SEND</button>
+  </div>
+</div>
+
+<div class="section">
+  <h3>VOICE CONFIGURATION</h3>
+
+  <div class="settings">
+    <span>Language</span>
+    <select id="language" onchange="updateLanguage()">
+      <option value="en-US">English</option>
+      <option value="en-GB">British English</option>
+      <option value="si-LK">Sinhala</option>
+      <option value="ta-IN">Tamil</option>
+      <option value="hi-IN">Hindi</option>
+      <option value="fr-FR">French</option>
+      <option value="de-DE">German</option>
+      <option value="es-ES">Spanish</option>
+      <option value="ja-JP">Japanese</option>
+      <option value="zh-CN">Chinese</option>
+    </select>
+  </div>
+
+  <div class="settings">
+    <span>Speech output</span>
+    <button onclick="testVoice()">TEST VOICE</button>
+  </div>
+</div>
+
+<footer>
+  JARVIS MOBILE SYSTEM · VERSION 1.0
+</footer>
+
+</div>
+
+<script>
+const app = document.getElementById("app");
+const messages = document.getElementById("messages");
+const statusText = document.getElementById("status");
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleString();
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function addMessage(sender, text) {
+  const div = document.createElement("div");
+  div.className = "message";
+
+  const strong = document.createElement("strong");
+  strong.textContent = sender + ": ";
+
+  div.appendChild(strong);
+  div.appendChild(document.createTextNode(text));
+
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function updateLanguage() {
+  silence();
+  statusText.textContent =
+    "LANGUAGE: " +
+    document.getElementById("language")
+      .selectedOptions[0].text.toUpperCase();
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    addMessage("JARVIS", "Speech output is unavailable.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = document.getElementById("language").value;
+  utterance.rate = 0.95;
+  utterance.pitch = 0.85;
+
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v =>
+    v.lang.toLowerCase() === utterance.lang.toLowerCase()
+  );
+
+  if (voice) utterance.voice = voice;
+
+  utterance.onstart = () => {
+    statusText.textContent = "JARVIS SPEAKING";
+  };
+
+  utterance.onend = () => {
+    statusText.textContent = "AWAITING COMMAND";
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function reply(command) {
+  const text = command.toLowerCase();
+  let answer;
+
+  if (/hello|hi|hey/.test(text)) {
+    answer = "Hello! How may I assist you today?";
+  } else if (text.includes("your name")) {
+    answer = "I am JARVIS, your personal assistant.";
+  } else if (text.includes("time")) {
+    answer = "The current time is " +
+      new Date().toLocaleTimeString();
+  } else if (text.includes("date")) {
+    answer = "Today is " +
+      new Date().toLocaleDateString();
+  } else if (text.includes("how are you")) {
+    answer = "All systems are operating normally.";
+  } else if (text.includes("who are you")) {
+    answer = "I am JARVIS, your personal AI assistant.";
+  } else {
+    answer = "I received your message. My AI brain needs to be connected to answer this question intelligently.";
+  }
+
+  addMessage("JARVIS", answer);
+  speak(answer);
+}
+
+function send() {
+  const input = document.getElementById("command");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  addMessage("YOU", value);
+  input.value = "";
+  reply(value);
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    statusText.textContent =
+      "VOICE RECOGNITION NOT AVAILABLE";
+    addMessage("JARVIS",
+      "Please use a supported browser or Android speech recognition.");
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang =
+    document.getElementById("language").value;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    app.classList.add("listening");
+    statusText.textContent = "LISTENING...";
+  };
+
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    addMessage("YOU", text);
+    reply(text);
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "MICROPHONE ERROR";
+  };
+
+  recognition.onend = () => {
+    app.classList.remove("listening");
+
+    if (statusText.textContent === "LISTENING...") {
+      statusText.textContent = "AWAITING COMMAND";
+    }
+  };
+
+  recognition.start();
+}
+
+function silence() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+  statusText.textContent = "VOICE OUTPUT STOPPED";
+}
+
+function testVoice() {
+  speak("Hello. I am JARVIS. Your personal assistant is ready.");
+}
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () =>
+    speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
